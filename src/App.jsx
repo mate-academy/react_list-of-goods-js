@@ -98,7 +98,7 @@ export const App = () => {
 
       <ul>
         {visibleGoods.map(good => (
-          <li data-cy="Good" key={goodsFromServer.indexOf[good]}>
+          <li data-cy="Good" key={goodsFromServer.indexOf(good)}>
             {good}
           </li>
         ))}
