@@ -1,5 +1,9 @@
+/* eslint-disable max-len */
 import 'bulma/css/bulma.css';
 import './App.scss';
+
+import { useState } from 'react';
+import cn from 'classnames';
 
 export const goodsFromServer = [
   'Dumplings',
@@ -14,33 +18,102 @@ export const goodsFromServer = [
   'Garlic',
 ];
 
-export const App = () => (
-  <div className="section content">
-    <div className="buttons">
-      <button type="button" className="button is-info is-light">
-        Sort alphabetically
-      </button>
+const SORT_BY_ALPHABET = 'alphabet';
+const SORT_BY_LENGTH = 'length';
 
-      <button type="button" className="button is-success is-light">
-        Sort by length
-      </button>
+function prepareData(data, sortState, isReversed) {
+  const preparedData = [...data];
 
-      <button type="button" className="button is-warning is-light">
-        Reverse
-      </button>
+  if (sortState) {
+    preparedData.sort((data1, data2) => {
+      switch (sortState) {
+        case SORT_BY_ALPHABET:
+          return data1.localeCompare(data2);
 
-      <button type="button" className="button is-danger is-light">
-        Reset
-      </button>
+        case SORT_BY_LENGTH:
+          return data1.length - data2.length;
+
+        default:
+          return 0;
+      }
+    });
+  }
+
+  if (isReversed) {
+    preparedData.reverse();
+  }
+
+  return preparedData;
+}
+
+export const App = () => {
+  const [sortState, setSortState] = useState('');
+  const [reverseState, setReverseState] = useState(false);
+
+  const currentVisibleGoods = prepareData(
+    goodsFromServer,
+    sortState,
+    reverseState,
+  );
+
+  return (
+    <div className="section content">
+      <div className="buttons">
+        <button
+          onClick={() => setSortState(SORT_BY_ALPHABET)}
+          type="button"
+          className={cn('button is-info', {
+            'is-light': sortState !== SORT_BY_ALPHABET,
+          })}
+        >
+          Sort alphabetically
+        </button>
+
+        <button
+          onClick={() => setSortState(SORT_BY_LENGTH)}
+          type="button"
+          className={cn('button is-info', {
+            'is-light': sortState !== SORT_BY_LENGTH,
+          })}
+        >
+          Sort by length
+        </button>
+
+        <button
+          onClick={() =>
+            reverseState ? setReverseState(false) : setReverseState(true)
+          }
+          type="button"
+          className={cn('button is-warning', {
+            'is-light': !reverseState,
+          })}
+        >
+          Reverse
+        </button>
+
+        {(sortState !== '' || reverseState) && (
+          <button
+            onClick={() => {
+              setSortState('');
+              setReverseState(false);
+            }}
+            type="button"
+            className={cn('button is-danger', {
+              'is-light': sortState !== '' || reverseState,
+            })}
+          >
+            Reset
+          </button>
+        )}
+      </div>
+
+      <ul>
+        {currentVisibleGoods.map(good => (
+          <li key={good} data-cy="Good">
+            {good}
+          </li>
+        ))}
+      </ul>
     </div>
-
-    <ul>
-      <li data-cy="Good">Dumplings</li>
-      <li data-cy="Good">Carrot</li>
-      <li data-cy="Good">Eggs</li>
-      <li data-cy="Good">Ice cream</li>
-      <li data-cy="Good">Apple</li>
-      <li data-cy="Good">...</li>
-    </ul>
-  </div>
-);
+  );
+};
